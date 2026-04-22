@@ -1,0 +1,889 @@
+Fleet & Equipment Management — Constructive Core Feature Presentation
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet & Equipment Management — Constructive Core</title>
+
+    <!-- Fonts: Fraunces (display serif) + Work Sans (body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (VINTAGE EDITORIAL)
+           =========================================== */
+        :root {
+            --bg-cream: #f5f3ee;
+            --bg-warm: #ebe7df;
+            --text-primary: #1a1a1a;
+            --text-secondary: #555;
+            --text-muted: #888;
+            --accent-warm: #c87941;
+            --accent-deep: #8b5e3c;
+            --accent-light: #e8d4c0;
+            --accent-blue: #4a6fa5;
+            --accent-green: #5a8a6a;
+            --accent-purple: #7c6a8a;
+            --accent-red: #b85450;
+            --accent-amber: #b8860b;
+            --accent-cyan: #4a8a8a;
+
+            --font-display: 'Fraunces', serif;
+            --font-body: 'Work Sans', sans-serif;
+            --title-size: clamp(2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.5rem, 4vw, 3rem);
+            --h3-size: clamp(1rem, 2.5vw, 1.5rem);
+            --body-size: clamp(0.75rem, 1.4vw, 1.05rem);
+            --small-size: clamp(0.65rem, 1vw, 0.85rem);
+            --slide-padding: clamp(1.5rem, 5vw, 5rem);
+            --content-gap: clamp(0.5rem, 2vw, 2rem);
+            --element-gap: clamp(0.25rem, 1vw, 1rem);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.7s;
+        }
+
+        /* ===========================================
+           BASE RESET
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY BASE STYLES
+           =========================================== */
+        html, body { height: 100%; overflow-x: hidden; }
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+        .slide {
+            width: 100vw; height: 100vh; height: 100dvh;
+            overflow: hidden; scroll-snap-align: start;
+            display: flex; flex-direction: column;
+            position: relative;
+            background: var(--bg-cream);
+            font-family: var(--font-body);
+            color: var(--text-primary);
+        }
+
+        .slide-content {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: center; max-height: 100%;
+            overflow: hidden; padding: var(--slide-padding);
+        }
+
+        .card, .container, .content-box {
+            max-width: min(90vw, 1000px);
+            max-height: min(80vh, 700px);
+        }
+
+        .feature-list, .bullet-list { gap: clamp(0.4rem, 1vh, 1rem); }
+        .feature-list li, .bullet-list li { font-size: var(--body-size); line-height: 1.4; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        img, .image-container {
+            max-width: 100%; max-height: min(50vh, 400px); object-fit: contain;
+        }
+
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 3vw, 2rem);
+                --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+                --title-size: clamp(1.5rem, 5vw, 3rem);
+                --h2-size: clamp(1.25rem, 3.5vw, 2rem);
+            }
+        }
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+                --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+                --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+                --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+            }
+            .nav-dots, .keyboard-hint, .decorative { display: none; }
+        }
+        @media (max-height: 500px) {
+            :root {
+                --slide-padding: clamp(0.4rem, 2vw, 1rem);
+                --title-size: clamp(1rem, 3.5vw, 1.5rem);
+                --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+                --body-size: clamp(0.65rem, 1vw, 0.85rem);
+            }
+        }
+        @media (max-width: 600px) {
+            :root { --title-size: clamp(1.5rem, 8vw, 3rem); }
+            .grid { grid-template-columns: 1fr; }
+            .two-col { flex-direction: column !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html { scroll-behavior: auto; }
+        }
+
+        /* ===========================================
+           VINTAGE EDITORIAL THEME
+           =========================================== */
+        body { background: var(--bg-cream); }
+
+        h1, h2, h3, .display { font-family: var(--font-display); }
+        h1 { font-size: var(--title-size); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+        h2 { font-size: var(--h2-size); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+        h3 { font-size: var(--h3-size); font-weight: 700; line-height: 1.2; }
+        p, li { font-size: var(--body-size); line-height: 1.55; }
+
+        .rule { width: clamp(40px, 6vw, 70px); height: 3px; background: var(--accent-warm); margin: var(--element-gap) 0; }
+
+        .tag {
+            display: inline-block; padding: clamp(2px, 0.3vw, 4px) clamp(6px, 1vw, 12px);
+            border: 2px solid var(--text-primary); font-size: var(--small-size);
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+
+        .pill {
+            display: inline-block; padding: clamp(2px, 0.3vw, 4px) clamp(8px, 1vw, 14px);
+            border-radius: 100px; font-size: var(--small-size); font-weight: 600;
+            background: var(--accent-light); color: var(--accent-deep);
+        }
+        .pill.blue { background: #dde5f0; color: var(--accent-blue); }
+        .pill.green { background: #ddeee4; color: var(--accent-green); }
+        .pill.purple { background: #e8e0f0; color: var(--accent-purple); }
+        .pill.red { background: #f0dede; color: var(--accent-red); }
+        .pill.amber { background: #f0e8d0; color: var(--accent-amber); }
+        .pill.cyan { background: #d8eeee; color: var(--accent-cyan); }
+
+        .geo { position: absolute; opacity: 0.08; pointer-events: none; }
+        .geo-circle { border: 3px solid var(--text-primary); border-radius: 50%; width: clamp(80px, 14vw, 220px); height: clamp(80px, 14vw, 220px); }
+        .geo-line { background: var(--text-primary); }
+        .geo-dot { background: var(--accent-warm); border-radius: 50%; width: clamp(8px, 1.2vw, 14px); height: clamp(8px, 1.2vw, 14px); }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0; transform: translateY(25px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+        .reveal:nth-child(1) { transition-delay: 0.1s; }
+        .reveal:nth-child(2) { transition-delay: 0.2s; }
+        .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4) { transition-delay: 0.4s; }
+        .reveal:nth-child(5) { transition-delay: 0.5s; }
+        .reveal:nth-child(6) { transition-delay: 0.6s; }
+        .reveal:nth-child(7) { transition-delay: 0.7s; }
+
+        /* ===========================================
+           LAYOUT HELPERS
+           =========================================== */
+        .centered { text-align: center; align-items: center; }
+        .two-col { display: flex; gap: var(--content-gap); align-items: flex-start; }
+        .col { flex: 1; min-width: 0; }
+        .mt-sm { margin-top: var(--element-gap); }
+        .mt-md { margin-top: var(--content-gap); }
+        .mb-sm { margin-bottom: var(--element-gap); }
+
+        .feature-card {
+            padding: clamp(0.6rem, 1.5vw, 1.2rem);
+            border: 2px solid rgba(0,0,0,0.08);
+            border-left: 4px solid var(--accent-warm);
+            background: rgba(255,255,255,0.5);
+        }
+        .feature-card h3 { margin-bottom: clamp(0.2rem, 0.5vw, 0.4rem); }
+        .feature-card p { color: var(--text-secondary); }
+
+        .flow { display: flex; align-items: center; gap: clamp(0.3rem, 1vw, 0.8rem); flex-wrap: wrap; justify-content: center; }
+        .flow-step {
+            padding: clamp(0.4rem, 1vw, 0.8rem) clamp(0.6rem, 1.5vw, 1.2rem);
+            border: 2px solid var(--text-primary); font-size: var(--small-size);
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .flow-arrow { font-size: var(--body-size); color: var(--accent-warm); font-weight: 700; }
+
+        .highlight-box {
+            border: 3px solid var(--accent-warm); padding: clamp(0.8rem, 2vw, 1.5rem);
+            background: rgba(200,121,65,0.04); position: relative;
+        }
+        .highlight-box::before {
+            content: ''; position: absolute; top: -3px; left: clamp(1rem, 3vw, 2rem);
+            width: clamp(30px, 5vw, 50px); height: 3px; background: var(--bg-cream);
+        }
+        .highlight-label {
+            position: absolute; top: calc(-1 * var(--small-size) - 2px); left: clamp(1rem, 3vw, 2rem);
+            font-size: var(--small-size); font-weight: 700; color: var(--accent-warm);
+            text-transform: uppercase; letter-spacing: 0.15em;
+            font-family: var(--font-body); background: var(--bg-cream);
+            padding: 0 clamp(4px, 0.5vw, 8px);
+        }
+
+        .slide-num {
+            position: absolute; top: clamp(1rem, 3vw, 2rem); right: clamp(1rem, 3vw, 2rem);
+            font-family: var(--font-display); font-weight: 400;
+            font-size: var(--small-size); color: var(--text-muted); letter-spacing: 0.1em;
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 3px; z-index: 1000;
+            background: var(--accent-warm); width: 0%; transition: width 0.3s ease;
+        }
+
+        .nav-dots {
+            position: fixed; right: clamp(0.5rem, 1.5vw, 1.5rem);
+            top: 50%; transform: translateY(-50%); z-index: 999;
+            display: flex; flex-direction: column; gap: clamp(4px, 0.5vw, 8px);
+        }
+        .nav-dot {
+            width: clamp(6px, 0.6vw, 8px); height: clamp(6px, 0.6vw, 8px);
+            border-radius: 50%; background: var(--text-muted); opacity: 0.3;
+            cursor: pointer; transition: all 0.3s ease; border: none;
+        }
+        .nav-dot.active { opacity: 1; background: var(--accent-warm); transform: scale(1.4); }
+
+        .title-slide .slide-content { align-items: center; text-align: center; }
+
+        /* Inline editing */
+        .edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+        .edit-toggle {
+            position: fixed; top: clamp(8px, 1vw, 16px); left: clamp(8px, 1vw, 16px);
+            background: var(--text-primary); color: var(--bg-cream);
+            border: none; border-radius: 6px; padding: 6px 12px;
+            font-family: var(--font-body); font-size: 13px; font-weight: 600;
+            cursor: pointer; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease; z-index: 10001;
+        }
+        .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+        .editing [contenteditable] { outline: 2px dashed var(--accent-warm); outline-offset: 4px; cursor: text; }
+        .edit-banner {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+            background: var(--text-primary); color: var(--bg-cream);
+            padding: 8px 20px; border-radius: 100px; font-size: 12px; font-weight: 500;
+            font-family: var(--font-body); z-index: 10001; display: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .editing .edit-banner { display: block; }
+
+        /* Status pipeline visual */
+        .status-pipeline { display: flex; align-items: center; gap: clamp(0.15rem, 0.4vw, 0.3rem); flex-wrap: wrap; justify-content: center; }
+        .status-step {
+            padding: clamp(0.25rem, 0.6vw, 0.5rem) clamp(0.4rem, 1vw, 0.8rem);
+            font-size: var(--small-size); font-weight: 600; text-transform: uppercase;
+            border: 2px solid rgba(0,0,0,0.12); letter-spacing: 0.03em;
+        }
+        .status-step.active { border-color: var(--accent-green); background: #ddeee4; color: var(--accent-green); }
+        .status-arrow { font-size: var(--small-size); color: var(--text-muted); }
+
+        /* KPI mini cards */
+        .kpi-row { display: flex; gap: clamp(0.4rem, 1vw, 0.8rem); flex-wrap: wrap; }
+        .kpi {
+            flex: 1; min-width: clamp(80px, 15vw, 140px);
+            padding: clamp(0.4rem, 1vw, 0.8rem);
+            border: 2px solid rgba(0,0,0,0.06); text-align: center;
+        }
+        .kpi-val { font-family: var(--font-display); font-weight: 900; font-size: var(--h3-size); }
+        .kpi-label { font-size: var(--small-size); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar"></div>
+    <nav class="nav-dots" id="navDots"></nav>
+    <div class="edit-hotzone" id="editHotzone"></div>
+    <button class="edit-toggle" id="editToggle">Edit Mode</button>
+    <div class="edit-banner">Editing — Click any text to change it. Press <strong>E</strong> or click top-left to exit. <strong>Ctrl+S</strong> to save.</div>
+
+    <!-- ===========================================
+         SLIDE 1: TITLE
+         =========================================== -->
+    <section class="slide title-slide">
+        <span class="slide-num decorative">01 / 16</span>
+        <div class="geo geo-circle decorative" style="top:8%;right:10%"></div>
+        <div class="geo geo-line decorative" style="width:3px;height:clamp(30px,5vw,80px);top:12%;left:15%"></div>
+        <div class="geo geo-dot decorative" style="bottom:20%;left:20%"></div>
+        <div class="slide-content">
+            <div class="rule reveal" style="margin:0 auto var(--element-gap)"></div>
+            <h1 class="reveal" contenteditable="false">Fleet &<br>Equipment</h1>
+            <div class="rule reveal" style="margin:0 auto"></div>
+            <p class="reveal mt-sm" style="font-size:var(--body-size);color:var(--text-secondary);letter-spacing:.15em;text-transform:uppercase;font-weight:500" contenteditable="false">Complete Asset Lifecycle Management</p>
+            <p class="reveal mt-sm" style="font-family:var(--font-display);font-style:italic;font-size:var(--body-size);color:var(--text-muted)" contenteditable="false">Track it. Maintain it. Know where it is.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 2: THE PROBLEM
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">02 / 16</span>
+        <div class="geo geo-circle decorative" style="bottom:5%;left:5%"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">The Challenge</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Equipment problems are expensive problems</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary);max-width:600px" contenteditable="false">Missed maintenance leads to breakdowns. Lost equipment kills schedules. Paper logs mean nobody knows what happened last.</p>
+            <div class="reveal mt-md flow">
+                <span class="flow-step" style="border-color:var(--accent-red);color:var(--accent-red)">Downtime</span>
+                <span class="flow-arrow">+</span>
+                <span class="flow-step" style="border-color:var(--accent-red);color:var(--accent-red)">Repair Costs</span>
+                <span class="flow-arrow">+</span>
+                <span class="flow-step" style="border-color:var(--accent-red);color:var(--accent-red)">Lost Equipment</span>
+                <span class="flow-arrow">=</span>
+                <span class="flow-step" style="border-color:var(--accent-red);color:var(--accent-red);border-width:3px">Lost Revenue</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 3: ADMIN DASHBOARD OVERVIEW
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">03 / 16</span>
+        <div class="geo geo-line decorative" style="width:clamp(40px,8vw,120px);height:3px;top:30%;right:8%"></div>
+        <div class="geo geo-dot decorative" style="top:30%;right:calc(8% + clamp(50px,9vw,130px))"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Command Center</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Everything in one dashboard</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm kpi-row">
+                <div class="kpi"><span class="kpi-val" style="color:var(--text-primary)">&#128736;</span><span class="kpi-label" contenteditable="false">Assets</span></div>
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-blue)">&#8644;</span><span class="kpi-label" contenteditable="false">Checkouts</span></div>
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-purple)">&#128295;</span><span class="kpi-label" contenteditable="false">Work Orders</span></div>
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-amber)">&#9888;</span><span class="kpi-label" contenteditable="false">Maintenance</span></div>
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-cyan)">&#128197;</span><span class="kpi-label" contenteditable="false">Reservations</span></div>
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-red)">&#128230;</span><span class="kpi-label" contenteditable="false">Parts</span></div>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-muted);font-style:italic;font-family:var(--font-display)" contenteditable="false">Real-time KPIs, alerts for overdue maintenance, failed inspections, and pending reservations&mdash;all at a glance.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 4: FLEET VIEW
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">04 / 16</span>
+        <div class="geo geo-circle decorative" style="top:10%;left:8%;width:clamp(50px,8vw,120px);height:clamp(50px,8vw,120px)"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Fleet</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Every asset, fully documented</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm two-col">
+                <div class="col">
+                    <p style="color:var(--text-secondary)" contenteditable="false">Register every piece of equipment with complete specifications&mdash;make, model, year, serial/VIN, asset tags, and QR codes.</p>
+                    <div class="mt-sm" style="display:flex;flex-direction:column;gap:clamp(0.15rem,0.4vw,0.3rem)">
+                        <span class="pill" contenteditable="false">Vehicles</span>
+                        <span class="pill" contenteditable="false">Heavy Equipment</span>
+                        <span class="pill" contenteditable="false">Power Tools</span>
+                        <span class="pill" contenteditable="false">Hand Tools</span>
+                        <span class="pill" contenteditable="false">Trailers</span>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="feature-card">
+                        <h3 contenteditable="false">Tracked Per Asset</h3>
+                        <p contenteditable="false">Status &bull; Location &bull; Current operator &bull; Meter hours/miles &bull; Purchase info &bull; Warranty &bull; Registration</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 5: CHECKOUT SYSTEM
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">05 / 16</span>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Checkout &amp; Check-In</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Know who has what, always</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm" style="display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(0.4rem,1vw,0.8rem)">
+                <div class="feature-card">
+                    <h3 contenteditable="false">Field Operator App</h3>
+                    <p contenteditable="false">Operators check out from a location, log condition and meter reading. Simple mobile-first interface.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 contenteditable="false">QR Code Scanning</h3>
+                    <p contenteditable="false">Scan any asset's QR code to instantly look it up, report its location, or start a checkout.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 contenteditable="false">Location Tracking</h3>
+                    <p contenteditable="false">Every checkout and return records the location. Equipment transfers between sites tracked automatically.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 contenteditable="false">Full History</h3>
+                    <p contenteditable="false">Complete checkout history per asset&mdash;who, when, where, what condition, meter readings in and out.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 6: INSPECTIONS
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">06 / 16</span>
+        <div class="geo geo-dot decorative" style="top:15%;right:15%"></div>
+        <div class="geo geo-line decorative" style="width:3px;height:clamp(30px,4vw,60px);top:15%;right:calc(15% + clamp(12px,1.5vw,18px))"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Inspections</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Catch problems before they cost you</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm two-col">
+                <div class="col">
+                    <p style="color:var(--text-secondary)" contenteditable="false">Configurable inspection checklists by type. Operators complete them on mobile before checkout or on schedule.</p>
+                    <div class="mt-sm" style="display:flex;gap:clamp(0.2rem,0.5vw,0.4rem);flex-wrap:wrap">
+                        <span class="pill blue" contenteditable="false">Pre-Trip</span>
+                        <span class="pill blue" contenteditable="false">Post-Trip</span>
+                        <span class="pill" contenteditable="false">Weekly</span>
+                        <span class="pill" contenteditable="false">Monthly</span>
+                        <span class="pill amber" contenteditable="false">Annual</span>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="feature-card" style="border-left-color:var(--accent-green)">
+                        <h3 contenteditable="false">Pass / Fail / Needs Attention</h3>
+                        <p contenteditable="false">Each checklist item gets a status. Failed inspections can automatically trigger a work order for corrective action.</p>
+                    </div>
+                    <div class="feature-card mt-sm" style="border-left-color:var(--accent-amber)">
+                        <h3 contenteditable="false">Required Before Checkout</h3>
+                        <p contenteditable="false">Flag assets that require inspection before they can be checked out. Compliance enforced at the gate.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 7: MAINTENANCE SCHEDULES
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">07 / 16</span>
+        <div class="geo geo-circle decorative" style="top:5%;right:5%"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Preventive Maintenance</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Schedule it. Track it. Never miss it.</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Create recurring maintenance schedules based on time intervals or meter readings. The system alerts you when service is due.</p>
+            <div class="reveal mt-md two-col">
+                <div class="col" style="display:flex;flex-direction:column;gap:clamp(0.2rem,0.5vw,0.4rem)">
+                    <div class="feature-card" style="border-left-color:var(--accent-blue)">
+                        <h3 contenteditable="false">Time-Based</h3>
+                        <p contenteditable="false">Every N days&mdash;oil changes, tire rotations, filter replacements on a calendar schedule.</p>
+                    </div>
+                    <div class="feature-card" style="border-left-color:var(--accent-purple)">
+                        <h3 contenteditable="false">Meter-Based</h3>
+                        <p contenteditable="false">Every N hours or miles&mdash;tied to actual usage, not just the calendar.</p>
+                    </div>
+                </div>
+                <div class="col" style="display:flex;flex-direction:column;gap:clamp(0.2rem,0.5vw,0.4rem)">
+                    <div class="feature-card" style="border-left-color:var(--accent-amber)">
+                        <h3 contenteditable="false">Overdue Alerts</h3>
+                        <p contenteditable="false">Dashboard highlights overdue schedules with count and asset details. Impossible to miss.</p>
+                    </div>
+                    <div class="feature-card" style="border-left-color:var(--accent-green)">
+                        <h3 contenteditable="false">Auto-Advance</h3>
+                        <p contenteditable="false">When a work order is completed, linked schedules automatically advance to the next due date.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 8: WORK ORDERS
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">08 / 16</span>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Work Orders</span>
+            <h2 class="reveal mt-sm" contenteditable="false">The heartbeat of maintenance</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Every repair, every service call, every corrective action&mdash;tracked from creation to completion with a full audit trail.</p>
+            <div class="reveal mt-sm status-pipeline">
+                <span class="status-step active" contenteditable="false">Open</span>
+                <span class="status-arrow">&rarr;</span>
+                <span class="status-step" contenteditable="false">Assigned</span>
+                <span class="status-arrow">&rarr;</span>
+                <span class="status-step" contenteditable="false">In Progress</span>
+                <span class="status-arrow">&rarr;</span>
+                <span class="status-step" contenteditable="false">On Hold</span>
+                <span class="status-arrow">&rarr;</span>
+                <span class="status-step" contenteditable="false">Completed</span>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-muted);font-size:var(--small-size)" contenteditable="false">Status transitions are validated&mdash;no jumping from Open to Completed without going through the process.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 9: WORK ORDER DETAIL PAGE
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">09 / 16</span>
+        <div class="geo geo-line decorative" style="width:clamp(60px,10vw,140px);height:3px;top:20%;left:6%"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Work Order Detail</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Built for techs, not desk jockeys</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm" style="display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(0.4rem,1vw,0.8rem)">
+                <div class="feature-card" style="border-left-color:var(--accent-purple)">
+                    <h3 contenteditable="false">Full-Page View</h3>
+                    <p contenteditable="false">Large, tappable status buttons. No tiny icons or hidden menus. Designed for gloved hands on a phone.</p>
+                </div>
+                <div class="feature-card" style="border-left-color:var(--accent-blue)">
+                    <h3 contenteditable="false">Discussion Thread</h3>
+                    <p contenteditable="false">Built-in comment system with @mentions. Techs log notes, ask questions, and tag the office&mdash;all on the work order.</p>
+                </div>
+                <div class="feature-card" style="border-left-color:var(--accent-amber)">
+                    <h3 contenteditable="false">Parts Requests</h3>
+                    <p contenteditable="false">Request parts right from the work order. Creates a purchase order automatically and flags the WO as "Awaiting Parts."</p>
+                </div>
+                <div class="feature-card" style="border-left-color:var(--accent-green)">
+                    <h3 contenteditable="false">Completion Tracking</h3>
+                    <p contenteditable="false">Log labor hours, parts used, and total cost. Optionally auto-create a service record on completion.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 10: PARTS REQUESTS & PO INTEGRATION
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">10 / 16</span>
+        <div class="geo geo-circle decorative" style="bottom:8%;right:8%;width:clamp(60px,10vw,160px);height:clamp(60px,10vw,160px)"></div>
+        <div class="slide-content centered" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Integration Spotlight</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Parts request to purchase order</h2>
+            <div class="rule reveal" style="margin-left:auto;margin-right:auto"></div>
+            <div class="reveal mt-md flow">
+                <span class="flow-step" style="border-color:var(--accent-purple)">Tech Requests Parts</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-color:var(--accent-warm)">PO Created</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-color:var(--accent-amber)">Awaiting Parts</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-color:var(--accent-green)">PO Approved</span>
+            </div>
+            <div class="reveal mt-md highlight-box" style="text-align:left">
+                <span class="highlight-label">How It Works</span>
+                <p contenteditable="false" style="color:var(--text-secondary)">A service tech opens a work order, clicks <strong>Request Parts</strong>, types items in a fast spreadsheet-style entry, and submits. A real purchase order is created in the accounting system, linked back to the work order. The WO is flagged <strong style="color:var(--accent-amber)">"Awaiting Parts"</strong> until fulfilled. The PO shows a link back to the originating work order.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 11: SERVICE RECORDS
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">11 / 16</span>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Service Records</span>
+            <h2 class="reveal mt-sm" contenteditable="false">A permanent maintenance history</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Every completed work order can auto-generate a linked service record. Or create them independently for vendor service, warranty work, or field repairs.</p>
+            <div class="reveal mt-md flow">
+                <span class="flow-step" style="border-color:var(--accent-purple)">Work Order</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-color:var(--accent-green)">Service Record</span>
+                <span class="flow-arrow">&larr;</span>
+                <span class="flow-step" style="border-color:var(--accent-purple)">Linked PO</span>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-secondary)" contenteditable="false">Each record tracks: service type, date, vendor, labor cost, parts cost, meter reading, and notes. Service records link back to their originating work order for full traceability.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 12: ASSET HISTORY TIMELINE
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">12 / 16</span>
+        <div class="geo geo-dot decorative" style="bottom:15%;left:10%"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Asset History</span>
+            <h2 class="reveal mt-sm" contenteditable="false">The complete story of every machine</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Select any asset and see a unified, color-coded timeline of everything that's happened to it:</p>
+            <div class="reveal mt-sm" style="display:flex;flex-direction:column;gap:clamp(0.2rem,0.5vw,0.4rem)">
+                <div style="display:flex;align-items:center;gap:clamp(0.3rem,0.8vw,0.6rem)">
+                    <span class="pill purple" contenteditable="false">Work Orders</span>
+                    <span style="color:var(--text-secondary);font-size:var(--small-size)" contenteditable="false">Repairs, maintenance, corrective actions with cost and labor details</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.3rem,0.8vw,0.6rem)">
+                    <span class="pill green" contenteditable="false">Service Records</span>
+                    <span style="color:var(--text-secondary);font-size:var(--small-size)" contenteditable="false">Vendor service, preventive maintenance, linked PO references</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.3rem,0.8vw,0.6rem)">
+                    <span class="pill blue" contenteditable="false">Checkouts</span>
+                    <span style="color:var(--text-secondary);font-size:var(--small-size)" contenteditable="false">Who had it, where from, condition, meter readings in/out</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.3rem,0.8vw,0.6rem)">
+                    <span class="pill amber" contenteditable="false">Inspections</span>
+                    <span style="color:var(--text-secondary);font-size:var(--small-size)" contenteditable="false">Pass/fail results, defect flags, meter readings</span>
+                </div>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-muted);font-size:var(--small-size)" contenteditable="false">Filter by event type. Grouped by date with total cost and event count stats.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 13: RESERVATIONS
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">13 / 16</span>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Reservations</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Book it before you need it</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Field operators request equipment for specific dates and locations. Admins approve or deny. Conflict detection prevents double-booking.</p>
+            <div class="reveal mt-md two-col">
+                <div class="col">
+                    <div class="feature-card">
+                        <h3 contenteditable="false">Request &amp; Approve</h3>
+                        <p contenteditable="false">Operators request from mobile. Admins see pending reservations on the dashboard with one-click approve/deny.</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="feature-card">
+                        <h3 contenteditable="false">Conflict Detection</h3>
+                        <p contenteditable="false">If someone tries to book equipment that's already reserved, the system warns them before they submit.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 14: PARTS INVENTORY
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">14 / 16</span>
+        <div class="geo geo-circle decorative" style="top:10%;left:5%;width:clamp(40px,7vw,100px);height:clamp(40px,7vw,100px)"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Parts Inventory</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Never run out of what you need</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Track spare parts with part numbers, categories, quantities, min-stock thresholds, and unit costs. The dashboard flags low-stock and out-of-stock items automatically.</p>
+            <div class="reveal mt-md kpi-row">
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-green)">&#10003;</span><span class="kpi-label" contenteditable="false">In Stock</span></div>
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-amber)">&#9888;</span><span class="kpi-label" contenteditable="false">Low Stock</span></div>
+                <div class="kpi"><span class="kpi-val" style="color:var(--accent-red)">&#10007;</span><span class="kpi-label" contenteditable="false">Out of Stock</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 15: REPORTS & LIFECYCLE
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">15 / 16</span>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Reports &amp; Lifecycle</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Data that drives decisions</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm two-col">
+                <div class="col">
+                    <div class="feature-card" style="border-left-color:var(--accent-blue)">
+                        <h3 contenteditable="false">Utilization Report</h3>
+                        <p contenteditable="false">Total checkouts, hours used, current status per asset. Know what's sitting idle and what's overworked.</p>
+                    </div>
+                    <div class="feature-card mt-sm" style="border-left-color:var(--accent-red)">
+                        <h3 contenteditable="false">Maintenance Cost Report</h3>
+                        <p contenteditable="false">Labor, parts, and total cost per asset. Compare across fleet to find money pits.</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="feature-card" style="border-left-color:var(--accent-green)">
+                        <h3 contenteditable="false">Maintenance Lifecycle</h3>
+                        <p contenteditable="false">Dashboard shows completed work orders linked to service records. Tracks avg completion time, monthly cost, and link rate.</p>
+                    </div>
+                    <div class="feature-card mt-sm" style="border-left-color:var(--accent-purple)">
+                        <h3 contenteditable="false">Operator Management</h3>
+                        <p contenteditable="false">Track who operates and who maintains. Role-based access&mdash;operators, maintainers, or both.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 16: CLOSING
+         =========================================== -->
+    <section class="slide title-slide">
+        <span class="slide-num decorative">16 / 16</span>
+        <div class="geo geo-circle decorative" style="bottom:10%;left:10%"></div>
+        <div class="geo geo-line decorative" style="width:clamp(50px,8vw,120px);height:3px;top:35%;right:10%"></div>
+        <div class="geo geo-dot decorative" style="top:35%;right:calc(10% + clamp(60px,9vw,130px))"></div>
+        <div class="slide-content">
+            <div class="rule reveal" style="margin:0 auto var(--element-gap)"></div>
+            <h1 class="reveal" contenteditable="false">Run your fleet.<br>Don't chase it.</h1>
+            <div class="rule reveal" style="margin:0 auto"></div>
+            <p class="reveal mt-sm" style="color:var(--text-secondary);font-size:var(--body-size);letter-spacing:.1em;text-transform:uppercase;font-weight:500" contenteditable="false">Fleet & Equipment Management &mdash; Built for Construction</p>
+            <p class="reveal mt-sm" style="font-family:var(--font-display);font-style:italic;color:var(--text-muted);font-size:var(--body-size)" contenteditable="false">constructivecore.app</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== -->
+    <script>
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupProgressBar();
+                this.setupNavDots();
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = Array.from(this.slides).indexOf(entry.target);
+                            if (idx !== -1) {
+                                this.currentSlide = idx;
+                                this.updateProgressBar();
+                                this.updateNavDots();
+                            }
+                        }
+                    });
+                }, { threshold: 0.5 });
+                this.slides.forEach(s => observer.observe(s));
+            }
+
+            goToSlide(index) {
+                if (index >= 0 && index < this.slides.length) {
+                    this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute('contenteditable') === 'true') return;
+                    switch(e.key) {
+                        case 'ArrowDown': case 'ArrowRight': case ' ': case 'PageDown':
+                            e.preventDefault(); this.goToSlide(this.currentSlide + 1); break;
+                        case 'ArrowUp': case 'ArrowLeft': case 'PageUp':
+                            e.preventDefault(); this.goToSlide(this.currentSlide - 1); break;
+                        case 'Home': e.preventDefault(); this.goToSlide(0); break;
+                        case 'End': e.preventDefault(); this.goToSlide(this.slides.length - 1); break;
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startY = 0;
+                document.addEventListener('touchstart', e => { startY = e.touches[0].clientY; });
+                document.addEventListener('touchend', e => {
+                    const diff = startY - e.changedTouches[0].clientY;
+                    if (Math.abs(diff) > 50) {
+                        this.goToSlide(this.currentSlide + (diff > 0 ? 1 : -1));
+                    }
+                });
+            }
+
+            setupProgressBar() {
+                this.progressBar = document.getElementById('progressBar');
+                this.updateProgressBar();
+            }
+
+            updateProgressBar() {
+                if (this.progressBar) {
+                    const pct = ((this.currentSlide + 1) / this.slides.length) * 100;
+                    this.progressBar.style.width = pct + '%';
+                }
+            }
+
+            setupNavDots() {
+                const container = document.getElementById('navDots');
+                if (!container) return;
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Slide ${i + 1}`);
+                    dot.addEventListener('click', () => this.goToSlide(i));
+                    container.appendChild(dot);
+                });
+                this.dots = container.querySelectorAll('.nav-dot');
+            }
+
+            updateNavDots() {
+                if (!this.dots) return;
+                this.dots.forEach((d, i) => d.classList.toggle('active', i === this.currentSlide));
+            }
+        }
+
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.storageKey = 'slides-fleet-equipment-edits';
+                this.loadSaved();
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('editing', this.isActive);
+                const toggle = document.getElementById('editToggle');
+                toggle.classList.toggle('active', this.isActive);
+                toggle.textContent = this.isActive ? 'Exit Edit' : 'Edit Mode';
+                document.querySelectorAll('[contenteditable]').forEach(el => {
+                    el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+                });
+            }
+
+            save() {
+                const edits = {};
+                document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+                    edits[i] = el.innerHTML;
+                });
+                localStorage.setItem(this.storageKey, JSON.stringify(edits));
+            }
+
+            loadSaved() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.storageKey));
+                    if (!saved) return;
+                    document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+                        if (saved[i] !== undefined) el.innerHTML = saved[i];
+                    });
+                } catch(e) {}
+            }
+        }
+
+        const presentation = new SlidePresentation();
+        const editor = new InlineEditor();
+
+        const hotzone = document.getElementById('editHotzone');
+        const editToggle = document.getElementById('editToggle');
+        let hideTimeout = null;
+
+        hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+        hotzone.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+        });
+        editToggle.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); });
+        editToggle.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+        });
+        editToggle.addEventListener('click', () => editor.toggleEditMode());
+        hotzone.addEventListener('click', () => editor.toggleEditMode());
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')?.includes('true')) {
+                editor.toggleEditMode();
+            }
+            if (e.ctrlKey && e.key === 's') { e.preventDefault(); editor.save(); }
+        });
+    </script>
+
+</body>
+</html>

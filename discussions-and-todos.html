@@ -1,0 +1,913 @@
+Discussions & Todos — Constructive Core Feature Presentation
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discussions & Todos — Constructive Core</title>
+
+    <!-- Fonts: Fraunces (display serif) + Work Sans (body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (VINTAGE EDITORIAL)
+           =========================================== */
+        :root {
+            --bg-cream: #f5f3ee;
+            --bg-warm: #ebe7df;
+            --text-primary: #1a1a1a;
+            --text-secondary: #555;
+            --text-muted: #888;
+            --accent-warm: #c87941;
+            --accent-deep: #8b5e3c;
+            --accent-light: #e8d4c0;
+            --accent-blue: #4a6fa5;
+            --accent-green: #5a8a6a;
+            --accent-purple: #7c6a8a;
+            --accent-red: #b85450;
+
+            --font-display: 'Fraunces', serif;
+            --font-body: 'Work Sans', sans-serif;
+            --title-size: clamp(2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.5rem, 4vw, 3rem);
+            --h3-size: clamp(1rem, 2.5vw, 1.5rem);
+            --body-size: clamp(0.75rem, 1.4vw, 1.05rem);
+            --small-size: clamp(0.65rem, 1vw, 0.85rem);
+            --slide-padding: clamp(1.5rem, 5vw, 5rem);
+            --content-gap: clamp(0.5rem, 2vw, 2rem);
+            --element-gap: clamp(0.25rem, 1vw, 1rem);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.7s;
+        }
+
+        /* ===========================================
+           BASE RESET
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY BASE STYLES
+           =========================================== */
+        html, body { height: 100%; overflow-x: hidden; }
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+        .slide {
+            width: 100vw; height: 100vh; height: 100dvh;
+            overflow: hidden; scroll-snap-align: start;
+            display: flex; flex-direction: column;
+            position: relative;
+            background: var(--bg-cream);
+            font-family: var(--font-body);
+            color: var(--text-primary);
+        }
+
+        .slide-content {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: center; max-height: 100%;
+            overflow: hidden; padding: var(--slide-padding);
+        }
+
+        .card, .container, .content-box {
+            max-width: min(90vw, 1000px);
+            max-height: min(80vh, 700px);
+        }
+
+        .feature-list, .bullet-list { gap: clamp(0.4rem, 1vh, 1rem); }
+        .feature-list li, .bullet-list li { font-size: var(--body-size); line-height: 1.4; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        img, .image-container {
+            max-width: 100%; max-height: min(50vh, 400px); object-fit: contain;
+        }
+
+        /* Responsive breakpoints */
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 3vw, 2rem);
+                --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+                --title-size: clamp(1.5rem, 5vw, 3rem);
+                --h2-size: clamp(1.25rem, 3.5vw, 2rem);
+            }
+        }
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+                --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+                --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+                --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+            }
+            .nav-dots, .keyboard-hint, .decorative { display: none; }
+        }
+        @media (max-height: 500px) {
+            :root {
+                --slide-padding: clamp(0.4rem, 2vw, 1rem);
+                --title-size: clamp(1rem, 3.5vw, 1.5rem);
+                --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+                --body-size: clamp(0.65rem, 1vw, 0.85rem);
+            }
+        }
+        @media (max-width: 600px) {
+            :root { --title-size: clamp(1.5rem, 8vw, 3rem); }
+            .grid { grid-template-columns: 1fr; }
+            .two-col { flex-direction: column !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html { scroll-behavior: auto; }
+        }
+
+        /* ===========================================
+           VINTAGE EDITORIAL THEME
+           =========================================== */
+        body { background: var(--bg-cream); }
+
+        h1, h2, h3, .display { font-family: var(--font-display); }
+        h1 { font-size: var(--title-size); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+        h2 { font-size: var(--h2-size); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+        h3 { font-size: var(--h3-size); font-weight: 700; line-height: 1.2; }
+        p, li { font-size: var(--body-size); line-height: 1.55; }
+
+        .rule {
+            width: clamp(40px, 6vw, 70px); height: 3px;
+            background: var(--accent-warm); margin: var(--element-gap) 0;
+        }
+
+        .tag {
+            display: inline-block; padding: clamp(2px, 0.3vw, 4px) clamp(6px, 1vw, 12px);
+            border: 2px solid var(--text-primary); font-size: var(--small-size);
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+
+        .pill {
+            display: inline-block; padding: clamp(2px, 0.3vw, 4px) clamp(8px, 1vw, 14px);
+            border-radius: 100px; font-size: var(--small-size); font-weight: 600;
+            background: var(--accent-light); color: var(--accent-deep);
+        }
+        .pill.blue { background: #dde5f0; color: var(--accent-blue); }
+        .pill.green { background: #ddeee4; color: var(--accent-green); }
+        .pill.purple { background: #e8e0f0; color: var(--accent-purple); }
+        .pill.red { background: #f0dede; color: var(--accent-red); }
+
+        /* Geometric decorations */
+        .geo { position: absolute; opacity: 0.08; pointer-events: none; }
+        .geo-circle {
+            border: 3px solid var(--text-primary); border-radius: 50%;
+            width: clamp(80px, 14vw, 220px); height: clamp(80px, 14vw, 220px);
+        }
+        .geo-line { background: var(--text-primary); }
+        .geo-dot { background: var(--accent-warm); border-radius: 50%; width: clamp(8px, 1.2vw, 14px); height: clamp(8px, 1.2vw, 14px); }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0; transform: translateY(25px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+        .reveal:nth-child(1) { transition-delay: 0.1s; }
+        .reveal:nth-child(2) { transition-delay: 0.2s; }
+        .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4) { transition-delay: 0.4s; }
+        .reveal:nth-child(5) { transition-delay: 0.5s; }
+        .reveal:nth-child(6) { transition-delay: 0.6s; }
+        .reveal:nth-child(7) { transition-delay: 0.7s; }
+
+        .reveal-left {
+            opacity: 0; transform: translateX(-40px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .slide.visible .reveal-left { opacity: 1; transform: translateX(0); }
+
+        .reveal-scale {
+            opacity: 0; transform: scale(0.92);
+            transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+        }
+        .slide.visible .reveal-scale { opacity: 1; transform: scale(1); }
+
+        /* ===========================================
+           LAYOUT HELPERS
+           =========================================== */
+        .centered { text-align: center; align-items: center; }
+        .two-col { display: flex; gap: var(--content-gap); align-items: flex-start; }
+        .col { flex: 1; min-width: 0; }
+        .gap-sm { gap: var(--element-gap); }
+        .gap-md { gap: var(--content-gap); }
+        .mt-sm { margin-top: var(--element-gap); }
+        .mt-md { margin-top: var(--content-gap); }
+        .mb-sm { margin-bottom: var(--element-gap); }
+
+        /* Feature cards */
+        .feature-card {
+            padding: clamp(0.6rem, 1.5vw, 1.2rem);
+            border: 2px solid rgba(0,0,0,0.08);
+            border-left: 4px solid var(--accent-warm);
+            background: rgba(255,255,255,0.5);
+        }
+        .feature-card h3 { margin-bottom: clamp(0.2rem, 0.5vw, 0.4rem); }
+        .feature-card p { color: var(--text-secondary); }
+
+        /* Flow diagram */
+        .flow { display: flex; align-items: center; gap: clamp(0.3rem, 1vw, 0.8rem); flex-wrap: wrap; justify-content: center; }
+        .flow-step {
+            padding: clamp(0.4rem, 1vw, 0.8rem) clamp(0.6rem, 1.5vw, 1.2rem);
+            border: 2px solid var(--text-primary);
+            font-size: var(--small-size); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .flow-arrow { font-size: var(--body-size); color: var(--accent-warm); font-weight: 700; }
+
+        /* Icon circles */
+        .icon-circle {
+            width: clamp(32px, 4vw, 48px); height: clamp(32px, 4vw, 48px);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: clamp(14px, 2vw, 22px); flex-shrink: 0;
+        }
+
+        /* Slide number */
+        .slide-num {
+            position: absolute; top: clamp(1rem, 3vw, 2rem); right: clamp(1rem, 3vw, 2rem);
+            font-family: var(--font-display); font-weight: 400;
+            font-size: var(--small-size); color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 3px; z-index: 1000;
+            background: var(--accent-warm); width: 0%; transition: width 0.3s ease;
+        }
+
+        /* ===========================================
+           NAV DOTS
+           =========================================== */
+        .nav-dots {
+            position: fixed; right: clamp(0.5rem, 1.5vw, 1.5rem);
+            top: 50%; transform: translateY(-50%); z-index: 999;
+            display: flex; flex-direction: column; gap: clamp(4px, 0.5vw, 8px);
+        }
+        .nav-dot {
+            width: clamp(6px, 0.6vw, 8px); height: clamp(6px, 0.6vw, 8px);
+            border-radius: 50%; background: var(--text-muted); opacity: 0.3;
+            cursor: pointer; transition: all 0.3s ease; border: none;
+        }
+        .nav-dot.active { opacity: 1; background: var(--accent-warm); transform: scale(1.4); }
+
+        /* ===========================================
+           TITLE SLIDE SPECIAL
+           =========================================== */
+        .title-slide .slide-content { align-items: center; text-align: center; }
+        .title-slide h1 { margin-bottom: clamp(0.3rem, 1vw, 0.8rem); }
+
+        /* ===========================================
+           INLINE EDITING (Opt-in)
+           =========================================== */
+        .edit-hotzone {
+            position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer;
+        }
+        .edit-toggle {
+            position: fixed; top: clamp(8px, 1vw, 16px); left: clamp(8px, 1vw, 16px);
+            background: var(--text-primary); color: var(--bg-cream);
+            border: none; border-radius: 6px; padding: 6px 12px;
+            font-family: var(--font-body); font-size: 13px; font-weight: 600;
+            cursor: pointer; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease; z-index: 10001;
+        }
+        .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+        .editing [contenteditable] { outline: 2px dashed var(--accent-warm); outline-offset: 4px; cursor: text; }
+        .edit-banner {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+            background: var(--text-primary); color: var(--bg-cream);
+            padding: 8px 20px; border-radius: 100px; font-size: 12px; font-weight: 500;
+            font-family: var(--font-body); z-index: 10001; display: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .editing .edit-banner { display: block; }
+
+        /* ===========================================
+           SPECIFIC SLIDE STYLES
+           =========================================== */
+        .channel-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.4rem, 1vw, 0.8rem);
+        }
+        @media (max-width: 600px) { .channel-grid { grid-template-columns: 1fr; } }
+
+        .channel-card {
+            padding: clamp(0.6rem, 1.2vw, 1rem);
+            border: 2px solid rgba(0,0,0,0.06);
+            text-align: center; background: rgba(255,255,255,0.4);
+        }
+        .channel-card .icon { font-size: clamp(1.2rem, 2.5vw, 2rem); margin-bottom: clamp(0.2rem, 0.5vw, 0.4rem); }
+        .channel-card h3 { font-size: var(--small-size); margin-bottom: clamp(0.1rem, 0.3vw, 0.3rem); }
+        .channel-card p { font-size: var(--small-size); color: var(--text-secondary); }
+
+        /* Entity badges row */
+        .entity-badges { display: flex; gap: clamp(0.3rem, 0.8vw, 0.6rem); flex-wrap: wrap; justify-content: center; }
+
+        /* Integration highlight */
+        .highlight-box {
+            border: 3px solid var(--accent-warm); padding: clamp(0.8rem, 2vw, 1.5rem);
+            background: rgba(200,121,65,0.04); position: relative;
+        }
+        .highlight-box::before {
+            content: ''; position: absolute; top: -3px; left: clamp(1rem, 3vw, 2rem);
+            width: clamp(30px, 5vw, 50px); height: 3px; background: var(--bg-cream);
+        }
+        .highlight-label {
+            position: absolute; top: calc(-1 * var(--small-size) - 2px); left: clamp(1rem, 3vw, 2rem);
+            font-size: var(--small-size); font-weight: 700; color: var(--accent-warm);
+            text-transform: uppercase; letter-spacing: 0.15em;
+            font-family: var(--font-body); background: var(--bg-cream);
+            padding: 0 clamp(4px, 0.5vw, 8px);
+        }
+
+        /* Priority indicators */
+        .priority-row { display: flex; align-items: center; gap: clamp(0.3rem, 0.8vw, 0.6rem); }
+        .priority-dot { width: clamp(8px, 1vw, 12px); height: clamp(8px, 1vw, 12px); border-radius: 50%; flex-shrink: 0; }
+        .p1 { background: var(--accent-red); }
+        .p2 { background: #e8a040; }
+        .p3 { background: var(--accent-blue); }
+        .p4 { background: #aaa; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Progress bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Nav dots -->
+    <nav class="nav-dots" id="navDots"></nav>
+
+    <!-- Editing controls -->
+    <div class="edit-hotzone" id="editHotzone"></div>
+    <button class="edit-toggle" id="editToggle">Edit Mode</button>
+    <div class="edit-banner">Editing — Click any text to change it. Press <strong>E</strong> or click top-left to exit. <strong>Ctrl+S</strong> to save.</div>
+
+    <!-- ===========================================
+         SLIDE 1: TITLE
+         =========================================== -->
+    <section class="slide title-slide">
+        <span class="slide-num decorative">01 / 15</span>
+        <div class="geo geo-circle decorative" style="top:8%;right:10%"></div>
+        <div class="geo geo-line decorative" style="width:3px;height:clamp(30px,5vw,80px);top:12%;left:15%"></div>
+        <div class="geo geo-dot decorative" style="bottom:20%;left:20%"></div>
+        <div class="slide-content">
+            <div class="rule reveal" style="margin:0 auto var(--element-gap)"></div>
+            <h1 class="reveal" contenteditable="false">Discussions<br>& Todos</h1>
+            <div class="rule reveal" style="margin:0 auto"></div>
+            <p class="reveal mt-sm" style="font-size:var(--body-size);color:var(--text-secondary);letter-spacing:.15em;text-transform:uppercase;font-weight:500" contenteditable="false">Collaborative Intelligence for Construction Teams</p>
+            <p class="reveal mt-sm" style="font-family:var(--font-display);font-style:italic;font-size:var(--body-size);color:var(--text-muted)" contenteditable="false">Where conversations become action</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 2: THE PROBLEM
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">02 / 15</span>
+        <div class="geo geo-circle decorative" style="bottom:5%;left:5%"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">The Challenge</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Construction teams lose hours to scattered communication</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary);max-width:600px" contenteditable="false">Critical details get buried in texts, emails, and phone calls. Tasks fall through cracks. Context is lost between the field and the office.</p>
+            <div class="reveal mt-md flow">
+                <span class="flow-step">Field Note</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-style:dashed;opacity:.5">Lost</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-style:dashed;opacity:.5">Forgotten</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-color:var(--accent-red);color:var(--accent-red)">Missed Deadline</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 3: THE SOLUTION
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">03 / 15</span>
+        <div class="geo geo-line decorative" style="width:clamp(40px,8vw,120px);height:3px;top:30%;right:8%"></div>
+        <div class="geo geo-dot decorative" style="top:30%;right:calc(8% + clamp(50px,9vw,130px))"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">The Solution</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Two systems, deeply integrated</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm two-col gap-md">
+                <div class="col">
+                    <h3 contenteditable="false" style="color:var(--accent-warm)">Discussions</h3>
+                    <p style="color:var(--text-secondary)" contenteditable="false">Threaded conversations attached to every job, PO, invoice, bill, schedule, and work order. @mentions, #entity links, file attachments.</p>
+                </div>
+                <div class="col">
+                    <h3 contenteditable="false" style="color:var(--accent-warm)">Todos</h3>
+                    <p style="color:var(--text-secondary)" contenteditable="false">Smart task management with natural language input, priorities, recurring tasks, team visibility, automated rules, and entity linking.</p>
+                </div>
+            </div>
+            <div class="reveal mt-md highlight-box">
+                <span class="highlight-label">Key Integration</span>
+                <p contenteditable="false" style="font-weight:500">When someone @mentions you in a discussion, you can instantly create a todo linked back to that conversation&mdash;turning talk into trackable action.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 4: DISCUSSIONS — WHERE THEY LIVE
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">04 / 15</span>
+        <div class="geo geo-circle decorative" style="top:10%;left:8%;width:clamp(50px,8vw,120px);height:clamp(50px,8vw,120px)"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Discussions</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Conversations where the work happens</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal mb-sm" style="color:var(--text-secondary)" contenteditable="false">Every business entity in the system has a built-in discussion thread:</p>
+            <div class="reveal entity-badges mt-sm">
+                <span class="pill blue" contenteditable="false">Jobs</span>
+                <span class="pill" contenteditable="false">Purchase Orders</span>
+                <span class="pill green" contenteditable="false">Invoices</span>
+                <span class="pill red" contenteditable="false">Bills</span>
+                <span class="pill blue" contenteditable="false">Schedules</span>
+                <span class="pill purple" contenteditable="false">Work Orders</span>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-muted);font-style:italic;font-family:var(--font-display)" contenteditable="false">No more searching through emails or texts&mdash;the conversation lives right next to the record it's about.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 5: DISCUSSIONS — RICH FEATURES
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">05 / 15</span>
+        <div class="slide-content" style="max-width:min(90vw,900px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Rich Conversations</span>
+            <h2 class="reveal mt-sm" contenteditable="false">More than just text</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm" style="display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(0.4rem,1vw,0.8rem)">
+                <div class="feature-card">
+                    <h3 contenteditable="false">@Mentions</h3>
+                    <p contenteditable="false">Type @ to notify any team member. They'll see it instantly&mdash;in-app, push notification, or email.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 contenteditable="false">#Entity Links</h3>
+                    <p contenteditable="false">Type # to reference any job, PO, invoice, or vendor. Rendered as clickable chips that jump to the record.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 contenteditable="false">Threaded Replies</h3>
+                    <p contenteditable="false">Reply to specific comments for organized conversations. No more scrolling through walls of text.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 contenteditable="false">File Attachments</h3>
+                    <p contenteditable="false">Drag and drop images, PDFs, spreadsheets, and documents directly into the conversation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 6: NOTIFICATIONS — THREE CHANNELS
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">06 / 15</span>
+        <div class="geo geo-line decorative" style="width:3px;height:clamp(40px,6vw,90px);bottom:10%;right:12%"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Never Miss a Mention</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Three channels, one message</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm channel-grid">
+                <div class="channel-card">
+                    <div class="icon">&#128276;</div>
+                    <h3 contenteditable="false">In-App</h3>
+                    <p contenteditable="false">Real-time notification drawer with entity type badges. Click to navigate directly to the discussion.</p>
+                </div>
+                <div class="channel-card">
+                    <div class="icon">&#128241;</div>
+                    <h3 contenteditable="false">Push Notification</h3>
+                    <p contenteditable="false">When you're offline, browser push notifications bring you back. Tap to open the right record.</p>
+                </div>
+                <div class="channel-card">
+                    <div class="icon">&#9993;</div>
+                    <h3 contenteditable="false">Email Digest</h3>
+                    <p contenteditable="false">Fallback email with batched mentions. Direct link to the entity in every message.</p>
+                </div>
+            </div>
+            <p class="reveal mt-sm" style="text-align:center;color:var(--text-muted);font-size:var(--small-size)" contenteditable="false">Each notification shows a color-coded badge&mdash;so you know at a glance if it's about a Job, PO, Invoice, or Work Order.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 7: TODOS — OVERVIEW
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">07 / 15</span>
+        <div class="geo geo-circle decorative" style="top:5%;right:5%"></div>
+        <div class="geo geo-dot decorative" style="bottom:15%;left:10%"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Todos</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Tasks that understand your business</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Not a generic checklist. Todos are deeply wired into your jobs, POs, invoices, and equipment&mdash;with smart views to stay on top of everything.</p>
+            <div class="reveal mt-md" style="display:flex;gap:clamp(0.4rem,1vw,0.8rem);flex-wrap:wrap;justify-content:center">
+                <span class="flow-step">Inbox</span>
+                <span class="flow-step">Today</span>
+                <span class="flow-step">Upcoming</span>
+                <span class="flow-step">Projects</span>
+                <span class="flow-step">Labels</span>
+                <span class="flow-step">Team</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 8: TODOS — QUICK ADD
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">08 / 15</span>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Natural Language</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Type it like you'd say it</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm" style="display:flex;flex-direction:column;gap:clamp(0.3rem,0.8vw,0.6rem)">
+                <div style="display:flex;align-items:center;gap:clamp(0.4rem,1vw,0.8rem)">
+                    <span class="pill" contenteditable="false" style="font-family:monospace;white-space:nowrap">Call John tomorrow at 9am</span>
+                    <span style="color:var(--text-muted);font-size:var(--small-size)">&rarr; due tomorrow, 9:00 AM</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.4rem,1vw,0.8rem)">
+                    <span class="pill" contenteditable="false" style="font-family:monospace;white-space:nowrap">Review metrics every monday</span>
+                    <span style="color:var(--text-muted);font-size:var(--small-size)">&rarr; weekly recurrence, Mondays</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.4rem,1vw,0.8rem)">
+                    <span class="pill" contenteditable="false" style="font-family:monospace;white-space:nowrap">Submit report in 3 days</span>
+                    <span style="color:var(--text-muted);font-size:var(--small-size)">&rarr; due 3 days from now</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.4rem,1vw,0.8rem)">
+                    <span class="pill" contenteditable="false" style="font-family:monospace;white-space:nowrap">Standup every weekday at 8am</span>
+                    <span style="color:var(--text-muted);font-size:var(--small-size)">&rarr; Mon&ndash;Fri recurrence, 8:00 AM</span>
+                </div>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-muted);font-size:var(--small-size)" contenteditable="false">Plus inline shortcuts: # to link an entity, ! to tag with a label. No forms, no clicks&mdash;just type.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 9: TODOS — PRIORITIES & ORGANIZATION
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">09 / 15</span>
+        <div class="geo geo-line decorative" style="width:clamp(60px,10vw,140px);height:3px;top:20%;left:6%"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Organization</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Priorities, projects, labels</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm two-col gap-md">
+                <div class="col">
+                    <h3 contenteditable="false" style="margin-bottom:var(--element-gap)">Four Priority Levels</h3>
+                    <div style="display:flex;flex-direction:column;gap:clamp(0.2rem,0.5vw,0.4rem)">
+                        <div class="priority-row"><span class="priority-dot p1"></span><span style="font-size:var(--body-size)" contenteditable="false">P1 &mdash; Urgent</span></div>
+                        <div class="priority-row"><span class="priority-dot p2"></span><span style="font-size:var(--body-size)" contenteditable="false">P2 &mdash; High</span></div>
+                        <div class="priority-row"><span class="priority-dot p3"></span><span style="font-size:var(--body-size)" contenteditable="false">P3 &mdash; Medium</span></div>
+                        <div class="priority-row"><span class="priority-dot p4"></span><span style="font-size:var(--body-size)" contenteditable="false">P4 &mdash; Low</span></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <h3 contenteditable="false" style="margin-bottom:var(--element-gap)">Organize Your Way</h3>
+                    <p style="color:var(--text-secondary);font-size:var(--body-size)" contenteditable="false"><strong>Projects</strong> group related work with color coding and sections.</p>
+                    <p style="color:var(--text-secondary);font-size:var(--body-size);margin-top:var(--element-gap)" contenteditable="false"><strong>Labels</strong> let you tag across projects&mdash;filter by one or many.</p>
+                    <p style="color:var(--text-secondary);font-size:var(--body-size);margin-top:var(--element-gap)" contenteditable="false"><strong>Subtasks</strong> break work down with progress tracking.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 10: TODOS — ENTITY LINKING
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">10 / 15</span>
+        <div class="geo geo-circle decorative" style="bottom:8%;right:8%;width:clamp(60px,10vw,160px);height:clamp(60px,10vw,160px)"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Entity Linking</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Todos connected to your records</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Every todo can link to a business entity. Click the badge to jump straight to it.</p>
+            <div class="reveal mt-md entity-badges" style="gap:clamp(0.4rem,1vw,0.8rem)">
+                <span class="pill blue" contenteditable="false">&#128194; Job</span>
+                <span class="pill" contenteditable="false">&#128230; Purchase Order</span>
+                <span class="pill red" contenteditable="false">&#128196; Bill</span>
+                <span class="pill green" contenteditable="false">&#128176; Invoice</span>
+                <span class="pill purple" contenteditable="false">&#128295; Work Order</span>
+                <span class="pill" contenteditable="false">&#128101; Client</span>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-muted);font-style:italic;font-family:var(--font-display)" contenteditable="false">"Follow up on that PO" becomes a clickable link, not a sticky note.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 11: TODOS — TEAM VISIBILITY
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">11 / 15</span>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Team Collaboration</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Share the right tasks with the right people</h2>
+            <div class="rule reveal"></div>
+            <div class="reveal mt-sm two-col gap-md">
+                <div class="col">
+                    <h3 contenteditable="false" style="margin-bottom:var(--element-gap)">Todo Groups</h3>
+                    <p style="color:var(--text-secondary)" contenteditable="false">Create named groups&mdash;Sales, Field Crew, Office&mdash;and mark todos as visible to specific teams.</p>
+                    <p style="color:var(--text-secondary);margin-top:var(--element-gap)" contenteditable="false">Team members see shared todos in a dedicated <strong>Team</strong> view without cluttering their personal list.</p>
+                </div>
+                <div class="col">
+                    <h3 contenteditable="false" style="margin-bottom:var(--element-gap)">Assignment</h3>
+                    <p style="color:var(--text-secondary)" contenteditable="false">Assign any todo to a specific team member. They'll see it alongside their own tasks.</p>
+                    <p style="color:var(--text-secondary);margin-top:var(--element-gap)" contenteditable="false">A daily dashboard widget shows overdue and due-today counts at a glance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 12: TODOS — AUTOMATED RULES
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">12 / 15</span>
+        <div class="geo geo-dot decorative" style="top:15%;right:15%"></div>
+        <div class="geo geo-line decorative" style="width:3px;height:clamp(30px,4vw,60px);top:15%;right:calc(15% + clamp(12px,1.5vw,18px))"></div>
+        <div class="slide-content" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Automation</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Rules that create tasks for you</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Set up rules that trigger on schedules or events&mdash;todos and emails are created automatically.</p>
+            <div class="reveal mt-sm" style="display:flex;flex-direction:column;gap:clamp(0.3rem,0.8vw,0.6rem)">
+                <div class="feature-card" style="border-left-color:var(--accent-blue)">
+                    <h3 contenteditable="false">Pre-Pour Audit</h3>
+                    <p contenteditable="false">Automatically audits tomorrow's schedule. Can hold non-compliant jobs until issues are resolved.</p>
+                </div>
+                <div class="feature-card" style="border-left-color:var(--accent-green)">
+                    <h3 contenteditable="false">Payment Reminder</h3>
+                    <p contenteditable="false">Creates todos for clients with completed jobs and unpaid invoices.</p>
+                </div>
+                <div class="feature-card" style="border-left-color:var(--accent-purple)">
+                    <h3 contenteditable="false">PO Accuracy Check</h3>
+                    <p contenteditable="false">Triggers a review task every time a new purchase order is created.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 13: THE INTEGRATION — MENTION TO TODO
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">13 / 15</span>
+        <div class="slide-content centered" style="max-width:min(90vw,850px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">Integration Spotlight</span>
+            <h2 class="reveal mt-sm" contenteditable="false">From mention to action in one click</h2>
+            <div class="rule reveal" style="margin-left:auto;margin-right:auto"></div>
+            <div class="reveal mt-md flow">
+                <span class="flow-step" style="border-color:var(--accent-blue)">@Mention in Discussion</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-color:var(--accent-warm)">Create Todo</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-step" style="border-color:var(--accent-green)">Linked to Entity</span>
+            </div>
+            <div class="reveal mt-md highlight-box" style="text-align:left">
+                <span class="highlight-label">How It Works</span>
+                <p contenteditable="false" style="color:var(--text-secondary)">When you're @mentioned in any discussion, a <strong style="color:var(--accent-purple)">Create Todo</strong> button appears on that comment. One click creates a task due today, with the comment as the title and a direct link back to the entity&mdash;Job, PO, Invoice, Work Order, or Bill.</p>
+            </div>
+            <p class="reveal mt-sm" style="font-family:var(--font-display);font-style:italic;color:var(--text-muted)" contenteditable="false">No copying, no context switching. The todo knows where it came from.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 14: NOTIFICATION BADGES
+         =========================================== -->
+    <section class="slide">
+        <span class="slide-num decorative">14 / 15</span>
+        <div class="geo geo-circle decorative" style="top:10%;left:5%;width:clamp(40px,7vw,100px);height:clamp(40px,7vw,100px)"></div>
+        <div class="slide-content" style="max-width:min(90vw,800px);margin:0 auto">
+            <span class="tag reveal" contenteditable="false">At a Glance</span>
+            <h2 class="reveal mt-sm" contenteditable="false">Every notification tells you where to look</h2>
+            <div class="rule reveal"></div>
+            <p class="reveal" style="color:var(--text-secondary)" contenteditable="false">Color-coded entity badges on every notification&mdash;you know instantly what type of record needs your attention.</p>
+            <div class="reveal mt-md" style="display:flex;flex-direction:column;gap:clamp(0.3rem,0.8vw,0.5rem);max-width:500px">
+                <div style="display:flex;align-items:center;gap:clamp(0.4rem,0.8vw,0.6rem);padding:clamp(0.3rem,0.6vw,0.5rem) clamp(0.4rem,1vw,0.8rem);border:1px solid rgba(0,0,0,0.08);border-left:3px solid var(--accent-blue)">
+                    <span style="font-weight:600;font-size:var(--small-size)" contenteditable="false">John mentioned you</span>
+                    <span class="pill blue" style="margin-left:auto" contenteditable="false">Job</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.4rem,0.8vw,0.6rem);padding:clamp(0.3rem,0.6vw,0.5rem) clamp(0.4rem,1vw,0.8rem);border:1px solid rgba(0,0,0,0.08);border-left:3px solid var(--accent-purple)">
+                    <span style="font-weight:600;font-size:var(--small-size)" contenteditable="false">Sarah mentioned you</span>
+                    <span class="pill purple" style="margin-left:auto" contenteditable="false">Work Order</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:clamp(0.4rem,0.8vw,0.6rem);padding:clamp(0.3rem,0.6vw,0.5rem) clamp(0.4rem,1vw,0.8rem);border:1px solid rgba(0,0,0,0.08);border-left:3px solid var(--accent-green)">
+                    <span style="font-weight:600;font-size:var(--small-size)" contenteditable="false">Mike mentioned you</span>
+                    <span class="pill green" style="margin-left:auto" contenteditable="false">Invoice</span>
+                </div>
+            </div>
+            <p class="reveal mt-sm" style="color:var(--text-muted);font-size:var(--small-size)" contenteditable="false">Click any notification to navigate directly to the entity and its discussion.</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 15: CLOSING
+         =========================================== -->
+    <section class="slide title-slide">
+        <span class="slide-num decorative">15 / 15</span>
+        <div class="geo geo-circle decorative" style="bottom:10%;left:10%"></div>
+        <div class="geo geo-line decorative" style="width:clamp(50px,8vw,120px);height:3px;top:35%;right:10%"></div>
+        <div class="geo geo-dot decorative" style="top:35%;right:calc(10% + clamp(60px,9vw,130px))"></div>
+        <div class="slide-content">
+            <div class="rule reveal" style="margin:0 auto var(--element-gap)"></div>
+            <h1 class="reveal" contenteditable="false">Talk less.<br>Do more.</h1>
+            <div class="rule reveal" style="margin:0 auto"></div>
+            <p class="reveal mt-sm" style="color:var(--text-secondary);font-size:var(--body-size);letter-spacing:.1em;text-transform:uppercase;font-weight:500" contenteditable="false">Discussions & Todos &mdash; Built for Construction</p>
+            <p class="reveal mt-sm" style="font-family:var(--font-display);font-style:italic;color:var(--text-muted);font-size:var(--body-size)" contenteditable="false">constructivecore.app</p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== -->
+    <script>
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.isScrolling = false;
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupProgressBar();
+                this.setupNavDots();
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = Array.from(this.slides).indexOf(entry.target);
+                            if (idx !== -1) {
+                                this.currentSlide = idx;
+                                this.updateProgressBar();
+                                this.updateNavDots();
+                            }
+                        }
+                    });
+                }, { threshold: 0.5 });
+                this.slides.forEach(s => observer.observe(s));
+            }
+
+            goToSlide(index) {
+                if (index >= 0 && index < this.slides.length) {
+                    this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute('contenteditable') === 'true') return;
+                    switch(e.key) {
+                        case 'ArrowDown': case 'ArrowRight': case ' ': case 'PageDown':
+                            e.preventDefault(); this.goToSlide(this.currentSlide + 1); break;
+                        case 'ArrowUp': case 'ArrowLeft': case 'PageUp':
+                            e.preventDefault(); this.goToSlide(this.currentSlide - 1); break;
+                        case 'Home': e.preventDefault(); this.goToSlide(0); break;
+                        case 'End': e.preventDefault(); this.goToSlide(this.slides.length - 1); break;
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startY = 0;
+                document.addEventListener('touchstart', e => { startY = e.touches[0].clientY; });
+                document.addEventListener('touchend', e => {
+                    const diff = startY - e.changedTouches[0].clientY;
+                    if (Math.abs(diff) > 50) {
+                        this.goToSlide(this.currentSlide + (diff > 0 ? 1 : -1));
+                    }
+                });
+            }
+
+            setupProgressBar() {
+                this.progressBar = document.getElementById('progressBar');
+                this.updateProgressBar();
+            }
+
+            updateProgressBar() {
+                if (this.progressBar) {
+                    const pct = ((this.currentSlide + 1) / this.slides.length) * 100;
+                    this.progressBar.style.width = pct + '%';
+                }
+            }
+
+            setupNavDots() {
+                const container = document.getElementById('navDots');
+                if (!container) return;
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Slide ${i + 1}`);
+                    dot.addEventListener('click', () => this.goToSlide(i));
+                    container.appendChild(dot);
+                });
+                this.dots = container.querySelectorAll('.nav-dot');
+            }
+
+            updateNavDots() {
+                if (!this.dots) return;
+                this.dots.forEach((d, i) => d.classList.toggle('active', i === this.currentSlide));
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITOR
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.storageKey = 'slides-discussions-todos-edits';
+                this.loadSaved();
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('editing', this.isActive);
+                const toggle = document.getElementById('editToggle');
+                toggle.classList.toggle('active', this.isActive);
+                toggle.textContent = this.isActive ? 'Exit Edit' : 'Edit Mode';
+
+                document.querySelectorAll('[contenteditable]').forEach(el => {
+                    el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+                });
+            }
+
+            save() {
+                const edits = {};
+                document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+                    edits[i] = el.innerHTML;
+                });
+                localStorage.setItem(this.storageKey, JSON.stringify(edits));
+            }
+
+            loadSaved() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.storageKey));
+                    if (!saved) return;
+                    document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+                        if (saved[i] !== undefined) el.innerHTML = saved[i];
+                    });
+                } catch(e) {}
+            }
+        }
+
+        // Initialize
+        const presentation = new SlidePresentation();
+        const editor = new InlineEditor();
+
+        // Edit toggle: JS-based hover with delay
+        const hotzone = document.getElementById('editHotzone');
+        const editToggle = document.getElementById('editToggle');
+        let hideTimeout = null;
+
+        hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+        hotzone.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+        });
+        editToggle.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); });
+        editToggle.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+        });
+        editToggle.addEventListener('click', () => editor.toggleEditMode());
+        hotzone.addEventListener('click', () => editor.toggleEditMode());
+
+        // Keyboard: E to toggle edit, Ctrl+S to save
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')?.includes('true')) {
+                editor.toggleEditMode();
+            }
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                editor.save();
+            }
+        });
+    </script>
+
+</body>
+</html>
