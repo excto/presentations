@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constructive Core — Platform Overview</title>
+
+<!-- ===========================================
+     FONTS — Sora (display) + Space Grotesk (body)
+     =========================================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   THEME — Blueprint Night
+   Change these vars to retheme the whole deck.
+   =========================================== */
+:root{
+  --bg:#0a1422;
+  --bg-2:#0c1828;
+  --ink:#eaf2ff;
+  --ink-soft:#c2d2e8;
+  --cyan:#3FC8FF;
+  --amber:#F6A622;
+  --mute:#8aa0bd;
+  --line:rgba(99,160,220,.16);
+  --card:rgba(63,200,255,.06);
+  --card-bd:rgba(63,200,255,.20);
+
+  --font-display:'Sora',sans-serif;
+  --font-body:'Space Grotesk',sans-serif;
+
+  --e:cubic-bezier(.16,1,.3,1);
+  --dur:.7s;
+}
+
+/* ===========================================
+   BASE
+   =========================================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:var(--font-body);color:var(--ink);
+  background:
+    radial-gradient(ellipse at 12% 92%, rgba(63,200,255,.13), transparent 50%),
+    radial-gradient(ellipse at 92% 8%, rgba(246,166,34,.09), transparent 45%),
+    linear-gradient(160deg,#0c1828 0%, #0a1422 60%, #070f1a 100%);
+  background-attachment:fixed;
+}
+
+/* ===========================================
+   VIEWPORT FITTING — MANDATORY BASE (full include)
+   =========================================== */
+html, body { height:100%; overflow-x:hidden; }
+html { scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+.slide{
+  width:100vw; height:100vh; height:100dvh; overflow:hidden;
+  scroll-snap-align:start; display:flex; flex-direction:column; position:relative;
+}
+.slide-content{
+  flex:1; display:flex; flex-direction:column; justify-content:center;
+  max-height:100%; overflow:hidden; padding:var(--slide-padding);
+}
+:root{
+  --title-size:clamp(1.5rem,5vw,4rem);
+  --h2-size:clamp(1.35rem,3.6vw,2.7rem);
+  --h3-size:clamp(1rem,2.5vw,1.75rem);
+  --body-size:clamp(.78rem,1.5vw,1.125rem);
+  --small-size:clamp(.65rem,1vw,.875rem);
+  --slide-padding:clamp(1.25rem,5vw,4.5rem);
+  --content-gap:clamp(.5rem,2vw,2rem);
+  --element-gap:clamp(.25rem,1vw,1rem);
+}
+.card,.container,.content-box{ max-width:min(92vw,1080px); max-height:min(82vh,720px); }
+.feature-list,.bullet-list{ gap:clamp(.4rem,1vh,1rem); }
+.feature-list li,.bullet-list li{ font-size:var(--body-size); line-height:1.4; }
+.grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:clamp(.5rem,1.5vw,1rem); }
+img,.image-container{ max-width:100%; max-height:min(50vh,400px); object-fit:contain; }
+
+@media (max-height:700px){:root{
+  --slide-padding:clamp(.75rem,3vw,2rem);--content-gap:clamp(.4rem,1.5vw,1rem);
+  --title-size:clamp(1.25rem,4.5vw,2.5rem);--h2-size:clamp(1.15rem,3vw,1.9rem);}}
+@media (max-height:600px){:root{
+  --slide-padding:clamp(.5rem,2.5vw,1.5rem);--content-gap:clamp(.3rem,1vw,.75rem);
+  --title-size:clamp(1.1rem,4vw,2rem);--body-size:clamp(.7rem,1.2vw,.95rem);}
+  .nav-dots,.keyboard-hint,.decorative{display:none;}}
+@media (max-height:500px){:root{
+  --slide-padding:clamp(.4rem,2vw,1rem);--title-size:clamp(1rem,3.5vw,1.5rem);
+  --h2-size:clamp(.95rem,2.5vw,1.4rem);--body-size:clamp(.65rem,1vw,.85rem);}}
+@media (max-width:600px){:root{--title-size:clamp(1.25rem,7vw,2.5rem);}
+  .grid{grid-template-columns:1fr;}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important;}
+  html{scroll-behavior:auto;}
+  .reveal{opacity:1!important;transform:none!important;}
+}
+
+/* ===========================================
+   BLUEPRINT GRID + CROSSHAIR DECOR (per slide)
+   =========================================== */
+.slide::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:clamp(34px,4vw,52px) clamp(34px,4vw,52px);
+  mask-image:linear-gradient(160deg,#000 0%, transparent 82%);
+  -webkit-mask-image:linear-gradient(160deg,#000 0%, transparent 82%);
+}
+.cross{position:absolute;width:16px;height:16px;border:1.5px solid var(--cyan);opacity:.45;pointer-events:none;}
+.cross.tr{top:clamp(1.2rem,3.5vw,2.4rem);right:clamp(1.2rem,3.5vw,2.4rem);border-left:0;border-bottom:0;}
+.cross.bl{bottom:clamp(1.2rem,3.5vw,2.4rem);left:clamp(1.2rem,3.5vw,2.4rem);border-right:0;border-top:0;}
+
+/* ===========================================
+   ENTRANCE ANIMATIONS — .visible added by observer
+   =========================================== */
+.reveal{opacity:0;transform:translateY(30px);
+  transition:opacity var(--dur) var(--e), transform var(--dur) var(--e);}
+.slide.visible .reveal{opacity:1;transform:none;}
+.slide.visible .reveal:nth-child(1){transition-delay:.05s;}
+.slide.visible .reveal:nth-child(2){transition-delay:.14s;}
+.slide.visible .reveal:nth-child(3){transition-delay:.23s;}
+.slide.visible .reveal:nth-child(4){transition-delay:.32s;}
+.slide.visible .reveal:nth-child(5){transition-delay:.41s;}
+.slide.visible .reveal:nth-child(6){transition-delay:.50s;}
+/* card grids stagger by their own index */
+.slide.visible .cards .reveal:nth-child(1){transition-delay:.20s;}
+.slide.visible .cards .reveal:nth-child(2){transition-delay:.30s;}
+.slide.visible .cards .reveal:nth-child(3){transition-delay:.40s;}
+.slide.visible .cards .reveal:nth-child(4){transition-delay:.50s;}
+.slide.visible .cards .reveal:nth-child(5){transition-delay:.60s;}
+.slide.visible .cards .reveal:nth-child(6){transition-delay:.70s;}
+
+/* ===========================================
+   SHARED TYPE ELEMENTS
+   =========================================== */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;align-self:flex-start;
+  font-size:clamp(.66rem,1.05vw,.82rem);font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:clamp(.7rem,1.8vw,1.25rem);
+}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--amber);
+  box-shadow:0 0 10px var(--amber);font-style:normal;}
+h2{font-family:var(--font-display);font-weight:800;font-size:var(--h2-size);
+  line-height:1.02;letter-spacing:-.025em;max-width:20ch;}
+h2 em{font-style:normal;color:var(--amber);}
+.lead{margin-top:clamp(.7rem,1.8vw,1.3rem);max-width:60ch;
+  font-size:var(--body-size);color:var(--ink-soft);line-height:1.5;}
+
+/* ===========================================
+   TITLE SLIDE
+   =========================================== */
+.title-slide{justify-content:center;padding:var(--slide-padding);}
+.meta{
+  position:absolute;top:clamp(1.4rem,3.5vw,2.6rem);left:clamp(1.25rem,5vw,4.5rem);
+  font-size:clamp(.62rem,1vw,.78rem);letter-spacing:.26em;text-transform:uppercase;color:var(--mute);
+}
+.meta b{color:var(--cyan);font-weight:600;}
+.tag{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:.55rem;
+  border:1px solid rgba(63,200,255,.4);border-radius:999px;
+  padding:.42rem .95rem;font-size:clamp(.64rem,1vw,.8rem);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:clamp(1rem,2.4vw,1.6rem);
+}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);font-style:normal;}
+h1{font-family:var(--font-display);font-weight:800;
+  font-size:clamp(2.5rem,8.5vw,7.5rem);line-height:.96;letter-spacing:-.03em;max-width:16ch;}
+h1 em{font-style:normal;color:var(--amber);}
+.sub{margin-top:clamp(1rem,2.2vw,1.7rem);max-width:50ch;
+  font-size:clamp(.95rem,1.6vw,1.32rem);color:var(--ink-soft);line-height:1.5;}
+.chips{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:clamp(1.1rem,2.6vw,2rem);}
+.chip{font-size:clamp(.68rem,1.05vw,.86rem);font-weight:600;color:#dce8f7;
+  background:var(--card);border:1px solid var(--card-bd);padding:.42rem .85rem;border-radius:8px;}
+
+/* ===========================================
+   SECTION DIVIDERS
+   =========================================== */
+.divider .slide-content{justify-content:center;}
+.divider .secnum{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(4rem,20vw,16rem);line-height:.8;letter-spacing:-.04em;
+  color:transparent;-webkit-text-stroke:1.5px rgba(63,200,255,.45);
+}
+.divider h2{font-size:clamp(2rem,7vw,5rem);margin-top:clamp(.4rem,1vw,1rem);}
+.divider .lead{max-width:46ch;}
+.divider .secline{height:3px;width:clamp(90px,18vw,260px);
+  background:linear-gradient(90deg,var(--amber),var(--cyan));margin-top:clamp(1rem,2.2vw,1.6rem);border-radius:2px;}
+
+/* ===========================================
+   CARD GRID (feature slides)
+   =========================================== */
+.cards{display:grid;gap:clamp(.6rem,1.4vw,1.1rem);margin-top:clamp(1rem,2.4vw,1.9rem);
+  grid-template-columns:repeat(2,minmax(0,1fr));}
+.card-item{
+  background:var(--card);border:1px solid var(--card-bd);border-radius:14px;
+  padding:clamp(.85rem,1.8vw,1.4rem);position:relative;overflow:hidden;
+}
+.card-item::after{content:"";position:absolute;inset:0;border-radius:14px;
+  background:radial-gradient(circle at 100% 0%, rgba(63,200,255,.12), transparent 60%);pointer-events:none;}
+.card-item .ix{font-family:var(--font-display);font-weight:700;font-size:clamp(.7rem,1vw,.85rem);
+  color:var(--amber);letter-spacing:.06em;}
+.card-item h3{font-family:var(--font-display);font-weight:700;
+  font-size:clamp(1rem,1.9vw,1.4rem);margin:.25rem 0 .35rem;letter-spacing:-.01em;}
+.card-item p{font-size:clamp(.76rem,1.25vw,1rem);color:var(--ink-soft);line-height:1.42;}
+@media (max-width:600px){.cards{grid-template-columns:1fr;}}
+
+/* ===========================================
+   LIFECYCLE STEPPER (slide 4)
+   =========================================== */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:clamp(.4rem,1vw,.7rem);
+  margin-top:clamp(1.1rem,2.6vw,2rem);}
+.step{display:flex;align-items:center;gap:clamp(.4rem,1vw,.7rem);}
+.step .node{
+  background:var(--card);border:1px solid var(--card-bd);border-radius:10px;
+  padding:clamp(.55rem,1.2vw,.85rem) clamp(.7rem,1.4vw,1.1rem);min-width:0;
+}
+.step .node b{display:block;font-family:var(--font-display);font-weight:700;
+  font-size:clamp(.8rem,1.35vw,1.05rem);letter-spacing:-.01em;}
+.step .node small{font-size:clamp(.6rem,.95vw,.78rem);color:var(--mute);}
+.step .node .si{color:var(--amber);font-weight:700;font-size:clamp(.6rem,.9vw,.74rem);}
+.step .arrow{color:var(--cyan);opacity:.6;font-size:clamp(.9rem,1.6vw,1.3rem);}
+.step:last-child .arrow{display:none;}
+
+/* ===========================================
+   BIG-IDEA DIAGRAM (slide 3)
+   =========================================== */
+.layers{display:flex;gap:clamp(.6rem,1.6vw,1.2rem);align-items:stretch;
+  margin-top:clamp(1.1rem,2.6vw,2rem);flex-wrap:wrap;}
+.layer{flex:1 1 200px;background:var(--card);border:1px solid var(--card-bd);
+  border-radius:14px;padding:clamp(.9rem,1.9vw,1.5rem);position:relative;}
+.layer .lk{font-size:clamp(.62rem,1vw,.78rem);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);}
+.layer b{display:block;font-family:var(--font-display);font-weight:700;
+  font-size:clamp(1.05rem,2.1vw,1.5rem);margin:.3rem 0 .45rem;}
+.layer p{font-size:clamp(.74rem,1.2vw,.96rem);color:var(--ink-soft);line-height:1.4;}
+.layer .arrow-d{position:absolute;right:calc(-1 * clamp(.6rem,1.4vw,1rem));top:50%;
+  transform:translateY(-50%);color:var(--amber);font-size:clamp(1rem,1.8vw,1.5rem);z-index:2;}
+.layer:last-child .arrow-d{display:none;}
+.truth{margin-top:clamp(.9rem,2vw,1.4rem);display:inline-flex;align-self:flex-start;
+  align-items:center;gap:.55rem;color:var(--amber);font-weight:600;
+  font-size:clamp(.82rem,1.4vw,1.1rem);}
+.truth i{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);font-style:normal;}
+@media (max-width:600px){.layer .arrow-d{display:none;}}
+
+/* ===========================================
+   PILLARS (slide 14)
+   =========================================== */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.7rem,1.6vw,1.3rem);
+  margin-top:clamp(1.1rem,2.6vw,2rem);}
+.pillar{border-top:3px solid var(--cyan);padding-top:clamp(.7rem,1.6vw,1.1rem);}
+.pillar:nth-child(2){border-color:var(--amber);}
+.pillar:nth-child(3){border-color:var(--cyan);}
+.pillar b{display:block;font-family:var(--font-display);font-weight:700;
+  font-size:clamp(1rem,1.9vw,1.4rem);margin-bottom:.35rem;}
+.pillar p{font-size:clamp(.76rem,1.2vw,1rem);color:var(--ink-soft);line-height:1.42;}
+@media (max-width:600px){.pillars{grid-template-columns:1fr;}}
+
+/* ===========================================
+   CLOSING
+   =========================================== */
+.close-slide .slide-content{justify-content:center;}
+.close-cta{display:inline-flex;align-self:flex-start;align-items:center;gap:.6rem;
+  margin-top:clamp(1.1rem,2.4vw,1.8rem);background:linear-gradient(100deg,var(--amber),#ffc15a);
+  color:#10243a;font-family:var(--font-display);font-weight:700;
+  font-size:clamp(.85rem,1.5vw,1.1rem);padding:.7rem 1.3rem;border-radius:10px;}
+.close-meta{margin-top:clamp(1rem,2.2vw,1.6rem);display:flex;gap:clamp(1rem,3vw,2.5rem);flex-wrap:wrap;
+  font-size:clamp(.72rem,1.1vw,.9rem);color:var(--mute);}
+.close-meta b{color:var(--ink);font-weight:600;display:block;font-size:clamp(.82rem,1.3vw,1.05rem);}
+
+/* ===========================================
+   PROGRESS BAR + NAV DOTS
+   =========================================== */
+.progress-bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:9999;
+  background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .15s linear;}
+.nav-dots{position:fixed;right:clamp(.8rem,1.6vw,1.6rem);top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:.6rem;z-index:9998;}
+.nav-dots button{width:9px;height:9px;border-radius:50%;border:1px solid var(--card-bd);
+  background:transparent;cursor:pointer;padding:0;transition:all .25s var(--e);}
+.nav-dots button.active{background:var(--cyan);border-color:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);transform:scale(1.25);}
+.keyboard-hint{position:fixed;bottom:clamp(.7rem,1.6vw,1.4rem);right:clamp(.9rem,2vw,1.8rem);
+  font-size:clamp(.58rem,.9vw,.72rem);color:var(--mute);letter-spacing:.08em;z-index:9998;}
+.keyboard-hint kbd{background:var(--card);border:1px solid var(--card-bd);border-radius:4px;
+  padding:.1rem .4rem;font-family:var(--font-body);color:var(--ink-soft);}
+</style>
+</head>
+<body>
+
+<!-- progress + navigation -->
+<div class="progress-bar" id="progressBar"></div>
+<nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+<div class="keyboard-hint decorative">Use <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>Space</kbd></div>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<section class="slide title-slide">
+  <div class="meta"><b>Constructive Core</b> &nbsp;//&nbsp; Platform Overview</div>
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="tag reveal"><i></i>Field · Production · Accounting</span>
+    <h1 class="reveal">From the field<br>to the <em>ledger.</em></h1>
+    <p class="sub reveal">One platform for the whole jobsite — every crew, cost, and invoice connected from the first hour clocked to the final dollar paid.</p>
+    <div class="chips reveal">
+      <span class="chip">Jobs &amp; Scheduling</span>
+      <span class="chip">Invoicing &amp; AP</span>
+      <span class="chip">Timeclock</span>
+      <span class="chip">Live Job P&amp;L</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 — THE PROBLEM ============ -->
+<section class="slide">
+  <span class="cross tr"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Why we built this</span>
+    <h2 class="reveal">The way most shops run today</h2>
+    <p class="lead reveal">Good people, working hard, on tools that don't talk to each other. The cost shows up everywhere.</p>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">01</div><h3>Too many tools</h3><p>Spreadsheets, texts, and separate accounting that never line up.</p></div>
+      <div class="card-item"><div class="ix">02</div><h3>Double entry</h3><p>The same job data keyed in three times, three different ways.</p></div>
+      <div class="card-item"><div class="ix">03</div><h3>Cost blind spots</h3><p>You often learn a job lost money only after it's closed out.</p></div>
+      <div class="card-item"><div class="ix">04</div><h3>Things slip</h3><p>Change orders, punch items, and follow-ups fall through the cracks.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 — THE BIG IDEA ============ -->
+<section class="slide">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>The big idea</span>
+    <h2 class="reveal">One platform. <em>One source of truth.</em></h2>
+    <div class="layers reveal">
+      <div class="layer"><span class="lk">Field Ops</span><b>Capture</b><p>Hours, field reports, photos, and safety — entered where the work happens.</p><span class="arrow-d">→</span></div>
+      <div class="layer"><span class="lk">Production</span><b>Coordinate</b><p>Jobs, schedule, crews, and change orders — the plan stays current.</p><span class="arrow-d">→</span></div>
+      <div class="layer"><span class="lk">Accounting</span><b>Account</b><p>Costs, invoices, bills, and a real ledger — the books stay honest.</p></div>
+    </div>
+    <span class="truth reveal"><i></i>Enter it once. It flows everywhere.</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 — LIFECYCLE ============ -->
+<section class="slide">
+  <span class="cross tr"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>End to end</span>
+    <h2 class="reveal">How a job flows through Constructive Core</h2>
+    <p class="lead reveal">Every step feeds the next — and feeds the numbers. Nothing gets re-keyed.</p>
+    <div class="flow reveal">
+      <div class="step"><div class="node"><span class="si">01</span><b>Estimate</b><small>Win the work</small></div><span class="arrow">→</span></div>
+      <div class="step"><div class="node"><span class="si">02</span><b>Job</b><small>Scope &amp; setup</small></div><span class="arrow">→</span></div>
+      <div class="step"><div class="node"><span class="si">03</span><b>Schedule</b><small>Crews &amp; dates</small></div><span class="arrow">→</span></div>
+      <div class="step"><div class="node"><span class="si">04</span><b>Field work</b><small>Hours &amp; reports</small></div><span class="arrow">→</span></div>
+      <div class="step"><div class="node"><span class="si">05</span><b>Costs</b><small>Labor &amp; bills</small></div><span class="arrow">→</span></div>
+      <div class="step"><div class="node"><span class="si">06</span><b>Invoice</b><small>Bill the client</small></div><span class="arrow">→</span></div>
+      <div class="step"><div class="node"><span class="si">07</span><b>Paid</b><small>Cash in</small></div><span class="arrow">→</span></div>
+      <div class="step"><div class="node"><span class="si">08</span><b>Live P&amp;L</b><small>Did we profit?</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5 — PRODUCTION DIVIDER ============ -->
+<section class="slide divider">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="secnum reveal">01</span>
+    <h2 class="reveal">Production</h2>
+    <p class="lead reveal">Plan the work, schedule the crews, and watch every job's money in real time.</p>
+    <div class="secline reveal"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6 — PRODUCTION: PLAN & SCHEDULE ============ -->
+<section class="slide">
+  <span class="cross tr"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Production · Plan &amp; schedule</span>
+    <h2 class="reveal">Plan the work, schedule the crews</h2>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">→</div><h3>Job hub</h3><p>Every job's scope, contacts, documents, and status in one place.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Schedule board</h3><p>Drag-and-drop crews and activities across the calendar.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Crews &amp; activities</h3><p>Put the right people on the right work, ordered by priority.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Change orders</h3><p>Capture scope changes and keep the budget honest as you go.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7 — PRODUCTION: COSTS & CLOSEOUT ============ -->
+<section class="slide">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Production · Cost &amp; closeout</span>
+    <h2 class="reveal">See the money as the job moves</h2>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">→</div><h3>Live job P&amp;L</h3><p>Costs roll up in real time as hours and bills land against the job.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Budget vs. actual</h3><p>Spot overruns early — not at closeout when it's too late.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Punch lists</h3><p>Track open items to done, with the client kept in the loop.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Job documents</h3><p>Plans, photos, and files attached right to the job record.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 — ACCOUNTING DIVIDER ============ -->
+<section class="slide divider">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="secnum reveal">02</span>
+    <h2 class="reveal">Accounting</h2>
+    <p class="lead reveal">Invoicing, payables, and a real double-entry ledger — fed by the field, not re-typed.</p>
+    <div class="secline reveal"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9 — ACCOUNTING: AR ============ -->
+<section class="slide">
+  <span class="cross tr"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Accounting · Get paid</span>
+    <h2 class="reveal">Turn finished work into cash</h2>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">→</div><h3>Invoicing</h3><p>Bill progress, milestones, or time &amp; materials in a few clicks.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>AR command center</h3><p>One screen to see who owes what, and what's coming due.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Collections</h3><p>Automated reminder cadences chase overdue invoices for you.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Estimates</h3><p>Win the work, then turn the accepted estimate into a job.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10 — ACCOUNTING: AP & LEDGER ============ -->
+<section class="slide">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Accounting · Payables &amp; ledger</span>
+    <h2 class="reveal">A real ledger under the hood</h2>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">→</div><h3>Bills &amp; AP</h3><p>Enter or import vendor bills straight against the job.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Pay runs</h3><p>Schedule and batch vendor payments from the AP command center.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Built-in ledger</h3><p>A first-class, penny-accurate double-entry ledger — no add-on needed.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>P&amp;L &amp; accounts</h3><p>Financial statements straight from the same source data.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11 — FIELD OPS DIVIDER ============ -->
+<section class="slide divider">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="secnum reveal">03</span>
+    <h2 class="reveal">Field Ops</h2>
+    <p class="lead reveal">Built for where the work actually happens — on a phone, on the jobsite, in the moment.</p>
+    <div class="secline reveal"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12 — FIELD: TIMECLOCK & SUBMISSIONS ============ -->
+<section class="slide">
+  <span class="cross tr"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Field Ops · On the jobsite</span>
+    <h2 class="reveal">Built for where the work happens</h2>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">→</div><h3>Mobile timeclock</h3><p>Crews clock in and out from the jobsite — hours flow to the job.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Field submissions</h3><p>Daily field reports captured by the crew, not the office.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Photos &amp; notes</h3><p>Document conditions and progress right where they happen.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Works on phones</h3><p>Installable web app with push notifications — no app store needed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13 — FIELD: MANAGERS & SAFETY ============ -->
+<section class="slide">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Field Ops · Managers &amp; safety</span>
+    <h2 class="reveal">Your field managers, organized</h2>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">→</div><h3>Manager assignments</h3><p>Each field manager's jobs and day, laid out in one view.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Daily priorities</h3><p>What needs attention today, ranked so nothing is missed.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Safety observations</h3><p>Log hazards, near-misses, and violations from the field.</p></div>
+      <div class="card-item"><div class="ix">→</div><h3>Vendor back-charges</h3><p>Recover costs from vendors when the situation warrants it.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 14 — IT ALL CONNECTS ============ -->
+<section class="slide">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Why it works</span>
+    <h2 class="reveal">The loop closes</h2>
+    <p class="lead reveal">Field hours and bills feed job costs. Job costs feed invoicing. Invoicing feeds the ledger. The ledger feeds your P&amp;L — all from one entry.</p>
+    <div class="pillars reveal">
+      <div class="pillar"><b>One source of truth</b><p>Field, production, and accounting all read and write the same data.</p></div>
+      <div class="pillar"><b>Real-time visibility</b><p>Job costs and cash position are current — not a month behind.</p></div>
+      <div class="pillar"><b>No double entry</b><p>Enter it once at the source; it shows up everywhere it belongs.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15 — EASY TO ADOPT ============ -->
+<section class="slide">
+  <span class="cross tr"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Getting started</span>
+    <h2 class="reveal">Easy to roll out</h2>
+    <p class="lead reveal">You don't flip a switch on everything at once. We start where the pain is sharpest and grow from there.</p>
+    <div class="cards reveal">
+      <div class="card-item"><div class="ix">01</div><h3>Start with one team</h3><p>Roll out where it helps most first — then expand at your pace.</p></div>
+      <div class="card-item"><div class="ix">02</div><h3>Bring your data</h3><p>Import existing jobs, clients, and vendors to hit the ground running.</p></div>
+      <div class="card-item"><div class="ix">03</div><h3>Guided setup</h3><p>Templates and sensible defaults get you productive quickly.</p></div>
+      <div class="card-item"><div class="ix">04</div><h3>Support per role</h3><p>Field, production, and accounting each get a clear path in.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 16 — CLOSING ============ -->
+<section class="slide close-slide">
+  <span class="cross tr"></span><span class="cross bl"></span>
+  <div class="slide-content">
+    <span class="eyebrow reveal"><i></i>Let's build it together</span>
+    <h1 class="reveal" style="font-size:clamp(2.2rem,7vw,5.5rem);">One jobsite<br>of <em>record.</em></h1>
+    <p class="sub reveal">Field, production, and accounting on the same page — literally. Let's map your first rollout.</p>
+    <span class="close-cta reveal">Start with one team →</span>
+    <div class="close-meta reveal">
+      <div><b>Constructive Core</b><span>Platform Overview</span></div>
+      <div><b>Next step</b><span>Pick a team to pilot</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   - Intersection observer for reveal animations
+   - Keyboard / wheel / touch navigation
+   - Progress bar + clickable nav dots
+   =========================================== */
+class SlidePresentation{
+  constructor(){
+    this.slides=[...document.querySelectorAll('.slide')];
+    this.current=0;
+    this.isAnimating=false;
+    this.setupObserver();
+    this.setupNavDots();
+    this.setupKeyboard();
+    this.setupWheel();
+    this.setupTouch();
+    this.setupProgress();
+  }
+  /* reveal on enter + track current index */
+  setupObserver(){
+    const io=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('visible');
+          this.current=this.slides.indexOf(e.target);
+          this.updateDots();
+        }
+      });
+    },{threshold:0.5});
+    this.slides.forEach(s=>io.observe(s));
+  }
+  goTo(i){
+    i=Math.max(0,Math.min(this.slides.length-1,i));
+    this.slides[i].scrollIntoView({behavior:'smooth'});
+  }
+  next(){this.goTo(this.current+1);}
+  prev(){this.goTo(this.current-1);}
+  /* nav dots */
+  setupNavDots(){
+    const nav=document.getElementById('navDots');
+    this.slides.forEach((s,i)=>{
+      const b=document.createElement('button');
+      b.setAttribute('aria-label','Go to slide '+(i+1));
+      b.addEventListener('click',()=>this.goTo(i));
+      nav.appendChild(b);
+    });
+    this.dots=[...nav.children];
+    this.updateDots();
+  }
+  updateDots(){ if(this.dots) this.dots.forEach((d,i)=>d.classList.toggle('active',i===this.current)); }
+  /* keyboard */
+  setupKeyboard(){
+    window.addEventListener('keydown',(e)=>{
+      if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();this.next();}
+      else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();this.prev();}
+      else if(e.key==='Home'){e.preventDefault();this.goTo(0);}
+      else if(e.key==='End'){e.preventDefault();this.goTo(this.slides.length-1);}
+    });
+  }
+  /* wheel — snap one slide at a time with cooldown */
+  setupWheel(){
+    let lock=false;
+    window.addEventListener('wheel',(e)=>{
+      if(lock)return;
+      if(Math.abs(e.deltaY)<18)return;
+      lock=true;
+      e.deltaY>0?this.next():this.prev();
+      setTimeout(()=>lock=false,650);
+    },{passive:false});
+  }
+  /* touch swipe */
+  setupTouch(){
+    let y0=null;
+    window.addEventListener('touchstart',(e)=>y0=e.touches[0].clientY,{passive:true});
+    window.addEventListener('touchend',(e)=>{
+      if(y0===null)return;
+      const dy=y0-e.changedTouches[0].clientY;
+      if(Math.abs(dy)>50){dy>0?this.next():this.prev();}
+      y0=null;
+    },{passive:true});
+  }
+  /* progress bar tied to scroll position */
+  setupProgress(){
+    const bar=document.getElementById('progressBar');
+    const update=()=>{
+      const h=document.documentElement.scrollHeight-window.innerHeight;
+      bar.style.width=(h>0?(window.scrollY/h)*100:0)+'%';
+    };
+    window.addEventListener('scroll',update,{passive:true});
+    update();
+  }
+}
+new SlidePresentation();
+</script>
+</body>
+</html>
